@@ -78,6 +78,7 @@ async function init(){
   // attempt to load local ODS file (non-blocking if missing)
   await loadODS()
   bind()
+  initBoardKeyboardViewport()
   loadLists()
   // loadHistory() supprimé
   loadBoard()
@@ -547,6 +548,53 @@ function bind(){
   }
 }
 
+// Le clavier iOS réduit le viewport visuel sans réduire le viewport CSS.
+// Ancrer le tableau dans la zone réellement visible, même si Safari la décale.
+let boardViewportFrame = null;
+function scheduleBoardViewport(){
+  if(boardViewportFrame !== null) return;
+  boardViewportFrame = requestAnimationFrame(()=>{
+    boardViewportFrame = null;
+    syncBoardKeyboardViewport();
+  });
+}
+
+function initBoardKeyboardViewport(){
+  const viewport = window.visualViewport;
+  if(!viewport) return;
+  viewport.addEventListener('resize', scheduleBoardViewport);
+  viewport.addEventListener('scroll', scheduleBoardViewport);
+  window.addEventListener('resize', scheduleBoardViewport);
+  document.addEventListener('focusin', e=>{
+    if(e.target.matches('.board-score')) scheduleBoardViewport();
+  });
+}
+
+function syncBoardKeyboardViewport(){
+  const viewport = window.visualViewport;
+  const tab = $('boardTab');
+  const box = document.querySelector('#boardTab .box.active-game');
+  if(!viewport || !tab || tab.classList.contains('hidden') || !box) return;
+  // Laisser 72 px pour la navigation au-dessus de la ligne des noms.
+  const top = viewport.offsetTop + 72;
+  box.style.top = `${top}px`;
+  box.style.height = `${Math.max(0, viewport.height - 72)}px`;
+  box.style.bottom = 'auto';
+
+  const input = document.activeElement;
+  if(!input || !input.matches('.board-score') || !box.contains(input)) return;
+  const scroll = box.querySelector('.scrabble-table-scroll');
+  const head = box.querySelector('thead');
+  const foot = box.querySelector('tfoot');
+  if(!scroll || !head || !foot) return;
+  const bounds = scroll.getBoundingClientRect();
+  const field = input.getBoundingClientRect();
+  const visibleTop = bounds.top + head.getBoundingClientRect().height + 4;
+  const visibleBottom = bounds.bottom - foot.getBoundingClientRect().height - 4;
+  if(field.bottom > visibleBottom) scroll.scrollTop += field.bottom - visibleBottom;
+  else if(field.top < visibleTop) scroll.scrollTop -= visibleTop - field.top;
+}
+
 function updateBoardViewport(name){
   // Sur Safari iOS, maximum-scale empêche le zoom de focus ; le pincement
   // reste disponible. Ne pas appliquer cette restriction aux autres navigateurs.
@@ -571,6 +619,7 @@ function showTab(name){
     $('listsTab').classList.remove('hidden')
   } else if(name === 'board') {
     $('boardTab').classList.remove('hidden')
+    scheduleBoardViewport();
   } else if(name === 'yams') {
     $('yamsTab').classList.remove('hidden')
   } else if(name === 'simon') {
