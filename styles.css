@@ -935,18 +935,31 @@ input.scrabble,
   2. ONGLET SCRABBLE — BOARD
 ************************************************************/
 
-/* Empêcher Safari de faire défiler la page derrière le clavier. */
+/* Un seul conteneur pour les menus, les noms et les manches. */
+html.board-open,
 body.board-open {
-  position: fixed;
-  inset: 0;
-  width: 100%;
+  height: 100%;
   overflow: hidden;
 }
-
-/* Garder aussi les menus dans la zone visible lorsque Safari ouvre le clavier. */
-body.board-open .topbar {
-  top: var(--board-viewport-offset, 0px);
+.board-shell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   z-index: 80;
+}
+.board-shell .topbar {
+  position: relative;
+  inset: auto;
+  flex: 0 0 73px;
+  height: 73px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* 2.1 Layout général du tableau Scrabble */
@@ -962,6 +975,16 @@ body.board-open .topbar {
   overflow: hidden; /* le défilement reste dans le tableau */
   display: flex;
   flex-direction: column;
+}
+
+/* Le tableau suit directement les menus, sans positionnement indépendant. */
+#boardTab .board-shell .box.active-game {
+  position: relative;
+  inset: auto;
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  margin: 0 8px;
 }
 
 /* Conteneur scrollable du corps de table */

@@ -559,14 +559,39 @@ function scheduleBoardViewport(){
   });
 }
 
+function mountBoardShell(active){
+  const tab = $('boardTab');
+  const topbar = document.querySelector('.topbar');
+  if(!tab || !topbar) return;
+  let shell = tab.querySelector('.board-shell');
+  if(active){
+    if(!shell){
+      shell = document.createElement('div');
+      shell.className = 'board-shell';
+      shell.appendChild(tab.querySelector('.box.active-game'));
+      tab.appendChild(shell);
+    }
+    shell.prepend(topbar);
+  } else if(shell && shell.contains(topbar)){
+    document.body.insertBefore(topbar, document.querySelector('.container'));
+  }
+}
+
 function initBoardKeyboardViewport(){
   const viewport = window.visualViewport;
   if(!viewport) return;
   viewport.addEventListener('resize', scheduleBoardViewport);
   viewport.addEventListener('scroll', scheduleBoardViewport);
   window.addEventListener('resize', scheduleBoardViewport);
+  window.addEventListener('scroll', scheduleBoardViewport);
   document.addEventListener('focusin', e=>{
     if(e.target.matches('.board-score')) scheduleBoardViewport();
+  });
+  document.addEventListener('focusout', e=>{
+    if(!e.target.matches('.board-score')) return;
+    scheduleBoardViewport();
+    // Relire la taille après l'animation de fermeture du clavier Safari.
+    setTimeout(scheduleBoardViewport, 350);
   });
 }
 
@@ -575,14 +600,13 @@ function syncBoardKeyboardViewport(){
   const tab = $('boardTab');
   const box = document.querySelector('#boardTab .box.active-game');
   if(!viewport || !tab || tab.classList.contains('hidden') || !box) return;
-  // Les menus et le tableau suivent ensemble le décalage du clavier Safari.
-  document.body.style.setProperty('--board-viewport-offset', `${viewport.offsetTop}px`);
-  const topbar = document.querySelector('.topbar');
-  const menuHeight = topbar ? topbar.getBoundingClientRect().height : 72;
-  const top = viewport.offsetTop + menuHeight;
-  box.style.top = `${top}px`;
-  box.style.height = `${Math.max(0, viewport.height - menuHeight)}px`;
-  box.style.bottom = 'auto';
+  const shell = tab.querySelector('.board-shell');
+  if(!shell) return;
+  // Un seul repère DOCUMENT pour les menus et les scores. Ne pas additionner
+  // offsetTop à des éléments fixed : Safari les décale déjà lors de la saisie.
+  const pageTop = Number.isFinite(viewport.pageTop) ? viewport.pageTop : window.scrollY + viewport.offsetTop;
+  shell.style.top = `${pageTop}px`;
+  shell.style.height = `${viewport.height}px`;
 
   const input = document.activeElement;
   if(!input || !input.matches('.board-score') || !box.contains(input)) return;
@@ -613,7 +637,9 @@ function updateBoardViewport(name){
 
 function showTab(name){
   updateBoardViewport(name);
+  mountBoardShell(name === 'board');
   document.body.classList.toggle('board-open', name === 'board');
+  document.documentElement.classList.toggle('board-open', name === 'board');
   // hide all main tabs first
   const ids = ['listsTab','boardTab','yamsTab','simonTab','timerTab','morpionTab','421Tab','giantCheckTab']
   ids.forEach(id => { const el = document.getElementById(id); if(!el) return; el.classList.add('hidden') })
