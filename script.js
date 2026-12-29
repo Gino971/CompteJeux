@@ -77,7 +77,6 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 async function init(){
   // attempt to load local ODS file (non-blocking if missing)
   await loadODS()
-  updateODSStatus()
   bind()
   loadLists()
   // loadHistory() supprimé
@@ -122,13 +121,6 @@ async function loadODS(){
   odsSet = null
   wordsList = []
   odsAvailable = false
-}
-
-function updateODSStatus(){
-  const el = document.getElementById('odsStatus')
-  if(!el) return
-  // Ne pas afficher le statut ODS dans l'UI
-  el.textContent = ''
 }
 
 // Normalize a word: remove diacritics and uppercase for accent-insensitive comparisons
@@ -290,22 +282,6 @@ function bind(){
   const _timerDuration = $('timerDuration')
   if(_timerStart){ _timerStart.addEventListener('click', ()=>{ const v = Number((_timerDuration && _timerDuration.value) || 0); if(!v || v <= 0) return alert('Durée invalide'); startTimer(v) }) }
   if(_timerStop){ _timerStop.addEventListener('click', ()=> stopTimer()) }
-  // word checker hooks
-  const _wordCheckBtn = $('wordCheckBtn')
-  const _wordCheckInput = $('wordCheckInput')
-  const _scrabbleResetBtn = $('scrabbleResetBtn')
-  if(_wordCheckBtn){
-    _wordCheckBtn.addEventListener('click', ()=>{
-      const w = (_wordCheckInput && _wordCheckInput.value||'').trim();
-      if(!w) return alert('Entrez un mot');
-      const bw = $('boardWordcheck'); if(bw){ bw.classList.add('active'); bw.setAttribute('aria-hidden','false') }
-      checkWord(w).then(r=>{
-        try{ showWordResult(r,w) }catch(e){}
-        try{ if(_wordCheckInput){ _wordCheckInput.value=''; _wordCheckInput.focus(); } }catch(e){}
-      })
-    })
-  }
-  if(_wordCheckInput){ _wordCheckInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ _wordCheckBtn && _wordCheckBtn.click() } }) }
   // Gestion du bouton global de réinitialisation
   const _globalResetBtn = $('globalResetBtn');
   if(_globalResetBtn){
@@ -574,17 +550,14 @@ function bind(){
 }
 
 function showTab(name){
-  const bw = $('boardWordcheck')
   // hide all main tabs first
   const ids = ['listsTab','boardTab','yamsTab','simonTab','timerTab','morpionTab','421Tab','giantCheckTab']
   ids.forEach(id => { const el = document.getElementById(id); if(!el) return; el.classList.add('hidden') })
-  if(bw) { bw.classList.remove('active'); bw.setAttribute('aria-hidden','true') }
   // show requested tab
   if(name === 'lists') {
     $('listsTab').classList.remove('hidden')
   } else if(name === 'board') {
     $('boardTab').classList.remove('hidden')
-    if(bw) { bw.classList.add('active'); bw.setAttribute('aria-hidden','false') }
   } else if(name === 'yams') {
     $('yamsTab').classList.remove('hidden')
   } else if(name === 'simon') {
@@ -1166,23 +1139,6 @@ function scheduleRenderYams(focused){
     // Toast UI removed: keep a console fallback for debug
     try{ if(!msg || String(msg).trim() === '') return; }catch(e){}
   }
-
-  // --- Word checker (FFScrabble attempt + fallback) ---
- function showWordResult(res, word){
-  const el = $('wordCheckResult'); if(!el) return;
-  const w = escapeHtml(word || '')
-  if(res && res.valid){
-    el.innerHTML = `<span class="small wordcheck-result-valid">${w} est valide</span>`;
-  } else if(res && res.valid === false){
-    if(res.source === 'ODS8'){
-      el.innerHTML = `<span class="small wordcheck-result-invalid">${w} n'est pas valide selon ODS8</span>`;
-    } else {
-      el.innerHTML = `<span class="small wordcheck-result-invalid">${w} n'est pas valide</span>`;
-    }
-  } else {
-    el.innerHTML = `<span class="small wordcheck-result-unknown">Impossible de vérifier (${escapeHtml(res && res.source || 'aucun')})</span>`;
-  }
-}
 
 // Initialisation automatique au chargement de la page
 window.onload = init;

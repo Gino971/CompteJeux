@@ -143,11 +143,6 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
-#wordCheckInput::placeholder {
-  color: #bfc9d1 !important;
-  opacity: 0.5 !important;
-  font-weight: 400;
-}
 #giantWordCheckInput::placeholder {
   color: #bfc9d1 !important;
   opacity: 0.5 !important;
@@ -943,7 +938,7 @@ input.scrabble,
 /* 2.1 Layout général du tableau Scrabble */
 #boardTab .box.active-game {
   position: fixed;
-  top: 120px; /* sous topbar + wordcheck */
+  top: 72px; /* sous la barre des onglets */
   left: 8px;
   right: 8px;
   bottom: 0px; /* colle le tableau en bas */
@@ -1117,156 +1112,6 @@ input.board-score[type=number] {
   }
 }
 
-/************************************************************
-  3. ONGLET SCRABBLE — WORDCHECK ODS
-************************************************************/
-
-/* 3.1 Wordcheck bloc principal */
-.wordcheck-container{
-  display:flex;
-  gap:10px;
-  align-items:center;
-  justify-content:center;
-  width:100%;
-  max-width:980px;
-  margin:2px auto;
-}
-
-.wordcheck-container label{
-  margin-right:8px;
-  white-space:nowrap;
-  flex:0 0 auto;
-}
-
-.wordcheck-container input{
-  flex:1 1 auto;
-  min-width:220px;
-  height: 30px;
-  padding:3px;
-  border-radius:3px;
-  border:2px solid rgba(197, 239, 12, 0.904);
-  background:transparent;
-  color:inherit;
-}
-
-.wordcheck-container .btn{
-  flex:0 0 auto;
-}
-
-#wordCheckInput{
-  width:10ch;
-  max-width:260px;
-  padding:6px 8px;
-  font-size:14px;
-  border-radius:8px;
-  box-shadow:0 3px 8px rgba(2,6,23,0.08);
-  box-sizing:border-box;
-}
-
-#wordCheckBtn{
-  padding:8px 10px;
-  font-size:14px;
-  border-radius:8px;
-}
-
-/* 3.2 Bouton de reset Scrabble */
-#scrabbleResetBtn {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 4px !important;
-}
-
-/* 3.3 Résultat ODS */
-#wordCheckResult{
-  font-size:16px;
-  font-weight:700;
-  margin-left:8px;
-  display:block;
-  flex:0 0 320px;
-  padding:4px 8px;
-  border-radius:8px;
-  background:transparent;
-  min-width:80px;
-  text-align:left;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-
-#wordCheckResult .small{
-  font-size:14px;
-  font-weight:700;
-}
-
-.wordcheck-result-valid,
-.wordcheck-result-invalid,
-.wordcheck-result-unknown{
-  display:block;
-  width:100%;
-  padding:4px 0;
-  border-radius:6px;
-  font-size:18px;
-  font-weight:800;
-  text-align:left;
-  background:transparent;
-}
-
-.wordcheck-result-valid{ color:#16a34a }
-.wordcheck-result-invalid{ color:#dc2626 }
-.wordcheck-result-unknown{ color:#ffd77a }
-
-/* Renforcement dans le badge */
-#wordCheckResult .wordcheck-result-valid{ color:#16a34a }
-#wordCheckResult .wordcheck-result-invalid{ color:#dc2626 }
-#wordCheckResult .wordcheck-result-unknown{ color:#ffd77a }
-
-/* 3.4 Wordcheck fixé dans la page Board */
-#boardWordcheck{
-  position:fixed;
-  top:72px;
-  left:0;
-  right:0;
-  display:none;
-  align-items:center;
-  gap:8px;
-  padding:4px 10px;
-  z-index:55;
-  background:linear-gradient(90deg, rgba(7,27,63,0.95), rgba(18,88,239,0.95));
-}
-
-#boardWordcheck.active{
-  display:flex;
-}
-
-/* Badge statut ODS */
-#odsStatus{
-  margin-left:8px;
-}
-
-/* 3.5 Responsive Wordcheck */
-@media(max-width:700px){
-  #wordCheckInput{
-    width:100%;
-    max-width:540px;
-  }
-  .wordcheck-container{
-    padding:0 12px;
-    box-sizing:border-box;
-  }
-  .wordcheck-container label{
-    font-size:16px;
-  }
-}
-
-@media(max-width:520px){
-  #wordCheckInput{
-    width:100%;
-    max-width:360px;
-    padding:10px 12px;
-    font-size:16px;
-  }
-}
 /************************************************************
   4. ONGLET MORPION
 ************************************************************/

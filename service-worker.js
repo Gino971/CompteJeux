@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = 'v5'; // Incrémente à chaque déploiement
+const CACHE_VERSION = 'v6'; // Incrémente à chaque déploiement
 const CACHE_NAME = 'compteur-' + CACHE_VERSION;
 
 const ASSETS = [
