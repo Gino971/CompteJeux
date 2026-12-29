@@ -943,6 +943,12 @@ body.board-open {
   overflow: hidden;
 }
 
+/* Garder aussi les menus dans la zone visible lorsque Safari ouvre le clavier. */
+body.board-open .topbar {
+  top: var(--board-viewport-offset, 0px);
+  z-index: 80;
+}
+
 /* 2.1 Layout général du tableau Scrabble */
 #boardTab .box.active-game {
   position: fixed;

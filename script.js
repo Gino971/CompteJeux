@@ -575,10 +575,13 @@ function syncBoardKeyboardViewport(){
   const tab = $('boardTab');
   const box = document.querySelector('#boardTab .box.active-game');
   if(!viewport || !tab || tab.classList.contains('hidden') || !box) return;
-  // Laisser 72 px pour la navigation au-dessus de la ligne des noms.
-  const top = viewport.offsetTop + 72;
+  // Les menus et le tableau suivent ensemble le décalage du clavier Safari.
+  document.body.style.setProperty('--board-viewport-offset', `${viewport.offsetTop}px`);
+  const topbar = document.querySelector('.topbar');
+  const menuHeight = topbar ? topbar.getBoundingClientRect().height : 72;
+  const top = viewport.offsetTop + menuHeight;
   box.style.top = `${top}px`;
-  box.style.height = `${Math.max(0, viewport.height - 72)}px`;
+  box.style.height = `${Math.max(0, viewport.height - menuHeight)}px`;
   box.style.bottom = 'auto';
 
   const input = document.activeElement;
