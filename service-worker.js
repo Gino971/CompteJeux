@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = 'v14'; // Incrémente à chaque déploiement
+const CACHE_VERSION = 'v15'; // Incrémente à chaque déploiement
 const CACHE_NAME = 'compteur-' + CACHE_VERSION;
 
 const ASSETS = [
@@ -21,7 +21,7 @@ const ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(ASSETS))
+      .then(cache => cache.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' }))))
       .catch(err => console.error('SW install: échec de mise en cache', err))
       .then(() => self.skipWaiting())
   );

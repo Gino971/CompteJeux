@@ -547,7 +547,22 @@ function bind(){
   }
 }
 
+function updateBoardViewport(name){
+  // Sur Safari iOS, maximum-scale empêche le zoom de focus ; le pincement
+  // reste disponible. Ne pas appliquer cette restriction aux autres navigateurs.
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isSafari = /AppleWebKit/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  if(!isIOS || !isSafari) return;
+  const viewport = document.querySelector('meta[name="viewport"]');
+  if(!viewport) return;
+  const original = viewport.dataset.originalContent || viewport.content;
+  viewport.dataset.originalContent = original;
+  viewport.content = name === 'board' ? `${original},maximum-scale=1` : original;
+}
+
 function showTab(name){
+  updateBoardViewport(name);
   // hide all main tabs first
   const ids = ['listsTab','boardTab','yamsTab','simonTab','timerTab','morpionTab','421Tab','giantCheckTab']
   ids.forEach(id => { const el = document.getElementById(id); if(!el) return; el.classList.add('hidden') })
