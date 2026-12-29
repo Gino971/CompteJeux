@@ -1019,23 +1019,29 @@ input.scrabble,
   padding: 5px 6px;
 }
 
-/* 2.3 Cellules spéciales : sous-totaux, totaux, noms joueurs */
-.subtotal-row td {
-  font-weight: 700;
-  background: rgba(59,130,246,0.06);
-  color: #0b5fff;
-  text-align: right;
+/* Ajout manuel d'une manche, sous la dernière ligne de scores. */
+.add-round-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #ffe600;
+  font-size: 24px;
+  cursor: pointer;
 }
-.subtotal-row td:first-child {
-  font-style: italic;
-  text-align: right;
-  padding-right: 12px;
-}
-.subtotal-cell {
-  text-align: right;
-  color: #0b5fff;
+.add-round-btn:hover,
+.add-round-btn:focus-visible {
+  background: rgba(255,230,0,0.12);
+  outline: 2px solid #ffe600;
+  outline-offset: 2px;
 }
 
+/* 2.3 Totaux et noms des joueurs */
 #boardTfoot .player-total {
   font-weight: 800;
   font-size: 16px;
@@ -1094,9 +1100,7 @@ input.board-score[type=number] {
   background: rgba(255,255,255,0.04);
   transition: background 120ms ease;
 }
-#activeGameTableBoard tbody tr.subtotal-row td:hover {
-  background: rgba(59,130,246,0.06) !important;
-}
+
 
 /* 2.6 Responsive Scrabble */
 @media(max-width:520px){

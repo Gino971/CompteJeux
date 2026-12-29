@@ -46,7 +46,7 @@
           const prev = letterBoxesContainer.querySelectorAll('.letter-box')[i - 1];
           if(prev){ prev.focus(); prev.value = ''; prev.classList.remove('filled'); }
         }
-        if(e.key === 'Enter'){ handleSearch(); }
+        if(e.key === 'Enter'){ e.preventDefault(); $('searchWordsBtn')?.click(); }
       });
       letterBoxesContainer.appendChild(inp);
     }
@@ -272,8 +272,6 @@ function bind(){
       }catch(e){}
     });
   }
-  const _nextRoundBtn = $('nextRoundBtn')
-  if(_nextRoundBtn) _nextRoundBtn.addEventListener('click', ()=>nextRound())
   const _resetScoresBtn = $('resetScoresBtn')
   if(_resetScoresBtn) _resetScoresBtn.addEventListener('click', ()=>resetBoard())
   // timer hooks
@@ -385,7 +383,7 @@ function bind(){
           // Dédupliquer en ignorant la casse tout en conservant la première occurrence
           const uniqueAnagrams = [...new Map(anagrams.map(a => [a.toUpperCase(), a])).values()];
           if(uniqueAnagrams.length > 0){
-            giantResult.innerHTML = `${w} n'est pas valide.<br><span class="anagram-label">Anagrammes autorisées :</span> <strong class="anagram-list">${uniqueAnagrams.join(', ')}</strong>`;
+            giantResult.innerHTML = `${escapeHtml(w)} n'est pas valide.<br><span class="anagram-label">Anagrammes autorisées :</span> <strong class="anagram-list">${uniqueAnagrams.map(escapeHtml).join(', ')}</strong>`;
             giantResult.className = 'giant-wordcheck-result invalid';
           } else {
             giantResult.textContent = `${w} n'est pas valide et aucune anagramme autorisée trouvée.`;
@@ -610,7 +608,22 @@ function renderGeneral(){
 function renderGame(){ $('gameTbody').innerHTML = state.game.map(p=>`<tr data-id="${p.id}"><td class="name-col">${escapeHtml(p.name)}</td></tr>`).join('') }
 
 // Board
-function startGame(){ if(state.game.length===0) return alert('Sélectionner des joueurs'); state.board={ rounds:[{id:1,scores:{}}], players: state.game.map(p=>({id:p.id,name:p.name})) }; persistBoard(); renderBoard(); showTab('board') }
+function startGame(){
+  if(state.game.length===0){
+    alert('Sélectionner des joueurs');
+    showTab('lists');
+    return;
+  }
+  const players = state.game.map(p=>({id:p.id,name:p.name}));
+  const currentPlayers = state.board.players || [];
+  const samePlayers = players.length === currentPlayers.length && players.every((p,i)=>p.id === currentPlayers[i].id);
+  if(!samePlayers || !state.board.rounds.length){
+    state.board = {rounds:[{id:1,scores:{}}],players};
+    persistBoard();
+  }
+  renderBoard();
+  showTab('board');
+}
 
 function renderBoard(){
   // On cible le conteneur scrollable, pas directement le tableau
@@ -647,14 +660,17 @@ function renderBoard(){
   let tbodyHtml = `<tbody id="activeGameTbodyBoard">`;
   rounds.forEach((rnd, ridx)=>{
     tbodyHtml += `<tr data-round="${ridx}"><td>M${ridx+1}</td>${players.map(p=>{ const v = (rnd.scores && (p.id in rnd.scores))? rnd.scores[p.id] : ''; return `<td><input type="number" class="board-score" data-player="${p.id}" data-round="${ridx}" value="${v}" inputmode="numeric" pattern="[0-9]*"></td>` }).join('')}</tr>`;
-    const sub = players.map(p=>{ const cum = rounds.slice(0, ridx+1).reduce((s, rr)=> s + Number((rr.scores && rr.scores[p.id])||0), 0); return `<td class="subtotal-cell">${cum}</td>` });
-    tbodyHtml += `<tr class="subtotal-row"><td>Sous-total M${ridx+1}</td>${sub.join('')}</tr>`;
   });
+  if(players.length){
+    tbodyHtml += `<tr class="add-round-row"><td><button type="button" id="nextRoundBtn" class="add-round-btn" title="Ajouter une manche" aria-label="Ajouter une manche">+</button></td><td colspan="${players.length}"></td></tr>`;
+  }
   tbodyHtml += `</tbody>`;
 
   const tfootHtml = `<tfoot id="boardTfoot"><tr><td>Total</td>${players.map(p=>{ const tot = rounds.reduce((s,r)=> s + Number((r.scores && r.scores[p.id])||0), 0); return `<td class="player-total">${tot}</td>` }).join('')}</tr></tfoot>`;
 
   table.innerHTML = colgroupHtml + theadHtml + tbodyHtml + tfootHtml;
+
+  table.querySelector('#nextRoundBtn')?.addEventListener('click', nextRound);
 
   // attach handlers to inputs
   table.querySelectorAll('.board-score').forEach(inp=>{ inp.addEventListener('keydown', onBoardEnter); inp.addEventListener('blur', onBoardBlur) })
@@ -679,24 +695,13 @@ function onBoardEnter(e){
   const players = state.board.players;
   const playerIdx = players.findIndex(p=>p.id===pid);
   const isLastPlayerInRound = playerIdx === players.length -1;
-  const isLastRound = ridx === state.board.rounds.length -1;
-  if(isLastPlayerInRound && isLastRound){
-    state.board.rounds.push({id:state.board.rounds.length+1,scores:{}});
-    persistBoard();
-    renderBoard();
-    const firstPlayerId = players.length?players[0].id:null;
-    if(firstPlayerId){
-      const newInput = document.querySelector(`.board-score[data-round="${state.board.rounds.length-1}"][data-player="${firstPlayerId}"]`);
-      if(newInput) newInput.focus()
-    }
+  updateBoardTotals();
+  if(isLastPlayerInRound && ridx === state.board.rounds.length - 1){
+    $('nextRoundBtn')?.focus();
   } else {
-    const nextRoundIdx = isLastPlayerInRound? (ridx+1) : ridx;
-    const nextPlayerId = isLastPlayerInRound? players[0].id : players[playerIdx+1].id;
-    renderBoard();
-    setTimeout(()=>{
-      const nextInput = document.querySelector(`.board-score[data-round="${nextRoundIdx}"][data-player="${nextPlayerId}"]`);
-      if(nextInput) nextInput.focus()
-    },0)
+    const nextRoundIdx = isLastPlayerInRound ? ridx+1 : ridx;
+    const nextPlayerId = isLastPlayerInRound ? players[0].id : players[playerIdx+1].id;
+    document.querySelector(`.board-score[data-round="${nextRoundIdx}"][data-player="${nextPlayerId}"]`)?.focus();
   }
 }
 
@@ -720,37 +725,13 @@ function onBoardBlur(e){
     if(!state.board.rounds[ridx].scores) state.board.rounds[ridx].scores = {};
     state.board.rounds[ridx].scores[pid]=val;
     persistBoard();
-    // Defer re-render so a click that caused this blur can reach its target
-    try{
-      const players = state.board.players || [];
-      const playerIdx = players.findIndex(p=>p.id===pid);
-      const isLastPlayerInRound = playerIdx === players.length -1;
-      const isLastRound = ridx === state.board.rounds.length -1;
-      if(isLastPlayerInRound && isLastRound){
-        // add a new round but defer so the click that caused this blur reaches its target
-        setTimeout(()=>{ try{ nextRound() }catch(e){ console.error(e) } }, 0);
-      }else{
-        try{ updateBoardTotals(); }catch(e){}
-      }
-    }catch(e){ console.error('onBoardBlur post-persist error', e) }
+    updateBoardTotals();
   }catch(err){ console.error('onBoardBlur error', err) } }
 
 function updateBoardTotals(){
   try{
     if(!state.board || !state.board.players || !state.board.rounds) return;
     const players = state.board.players;
-    // Update subtotals for each round
-    const subtotalRows = document.querySelectorAll('#activeGameTableBoard .subtotal-row');
-    state.board.rounds.forEach((rnd, ridx)=>{
-      const row = subtotalRows[ridx];
-      if(!row) return;
-      const cells = row.querySelectorAll('.subtotal-cell');
-      players.forEach((p, pi)=>{
-        const cum = state.board.rounds.slice(0, ridx+1).reduce((s, rr) => s + Number((rr.scores && rr.scores[p.id])||0), 0);
-        if(cells[pi]) cells[pi].textContent = cum;
-      })
-    })
-
     // Met à jour uniquement le contenu des cellules .player-total du tfoot existant
     const tfoot = document.getElementById('boardTfoot');
     if(tfoot) {
@@ -769,7 +750,33 @@ function updateBoardTotals(){
 }
 
 function computeRowTotals(rnd){ if(!rnd||!rnd.scores) return 0; return Object.values(rnd.scores).reduce((s,v)=>s+Number(v||0),0) }
-function nextRound(){ state.board.rounds.push({id:state.board.rounds.length+1,scores:{}}); persistBoard(); renderBoard() }
+function nextRound(){
+  if(!state.board.players.length) return;
+  const ridx = state.board.rounds.length;
+  state.board.rounds.push({id:ridx+1,scores:{}});
+  persistBoard();
+  const tbody = document.querySelector('#activeGameTableBoard tbody');
+  if(!tbody) { renderBoard(); return; }
+  // Ajouter la manche sans remplacer les champs déjà présents ni leur focus.
+  const addRow = tbody.querySelector('.add-round-row');
+  const row = tbody.insertRow(addRow ? addRow.sectionRowIndex : -1);
+  row.dataset.round = ridx;
+  row.insertCell().textContent = `M${ridx+1}`;
+  state.board.players.forEach(player=>{
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.className = 'board-score';
+    input.dataset.player = player.id;
+    input.dataset.round = ridx;
+    input.setAttribute('inputmode', 'numeric');
+    input.setAttribute('pattern', '[0-9]*');
+    input.addEventListener('keydown', onBoardEnter);
+    input.addEventListener('blur', onBoardBlur);
+    row.insertCell().appendChild(input);
+  });
+  updateBoardTotals();
+  row.querySelector('input')?.focus();
+}
 
 function endGame(){ showModal() }
 function doEndGameSave(){ state.board = { rounds: [], players: [] }; persistBoard(); renderBoard(); showTab('lists') } // historique supprimé
@@ -1140,8 +1147,6 @@ function scheduleRenderYams(focused){
     try{ if(!msg || String(msg).trim() === '') return; }catch(e){}
   }
 
-// Initialisation automatique au chargement de la page
-window.onload = init;
 
  async function checkWord(word){
   const trimmed = (word||'').trim(); if(!trimmed) return { valid: null, source: null }
@@ -1150,9 +1155,9 @@ window.onload = init;
     if(odsSet){
       const norm = normalizeWord(trimmed);
       if(odsSet.has(norm)){
-        return { valid: true, source: 'ODS8', defs: [] }
+        return { valid: true, source: 'ODS9', defs: [] }
       } else {
-        return { valid: false, source: 'ODS8' }
+        return { valid: false, source: 'ODS9' }
       }
     }
   }catch(e){}

@@ -38,9 +38,6 @@ function showInstallPrompt() {
 </head>
 
 <body>
-</head>
-
-<body>
   <div id="installBanner" class="install-banner">
     <span>Installer cette application sur votre appareil&nbsp;?</span>
     <button onclick="showInstallPrompt()" class="install-btn">Installer</button>
@@ -188,11 +185,7 @@ function showInstallPrompt() {
 
     <section id="boardTab" class="hidden">
       <div class="box active-game">
-        <table id="activeGameTableBoard">
-          <thead id="boardThead"></thead>
-          <tbody id="activeGameTbodyBoard"></tbody>
-          <tfoot id="boardTfoot"></tfoot>
-        </table>
+        <div class="scrabble-table-scroll"></div>
       </div>
     </section>
 

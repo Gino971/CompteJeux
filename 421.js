@@ -1,9 +1,8 @@
 document.addEventListener('DOMContentLoaded', function(){
   const board = document.getElementById('fourTwoOneBoard');
   const rollBtn = document.getElementById('roll421Btn');
-  // Correction : utiliser globalResetBtn si reset421Btn n'existe pas
-  let resetBtn = document.getElementById('reset421Btn');
-  if(!resetBtn) resetBtn = document.getElementById('globalResetBtn');
+  // Le bouton global est géré selon l'onglet actif dans script.js.
+  const resetBtn = document.getElementById('reset421Btn');
   // status element removed from DOM; provide a safe fallback object so existing
   // assignments like `status.textContent = ...` do nothing instead of throwing.
   let status = document.getElementById('roll421Status');
@@ -838,7 +837,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
   function hideWinnerBanner(){ try{ const m = document.getElementById('fourtwooneWinnerModal'); if(m) m.classList.add('hidden'); }catch(e){} }
   const btnRejouer = document.getElementById('btnRejouer421');
-  if(btnRejouer) btnRejouer.addEventListener('click', function(){ hideWinnerBanner(); try{ if(resetBtn) resetBtn.click(); }catch(e){} });
+  if(btnRejouer) btnRejouer.addEventListener('click', function(){ hideWinnerBanner(); reset421(); });
   const btnRetourPlayers = document.getElementById('btnRetourPlayers421');
   if(btnRetourPlayers) btnRetourPlayers.addEventListener('click', function(){ hideWinnerBanner(); try{ document.getElementById('listsTab').classList.remove('hidden'); document.getElementById('421Tab').classList.add('hidden'); }catch(e){} });
 
