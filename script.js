@@ -584,12 +584,11 @@ function syncBoardKeyboardViewport(){
   const input = document.activeElement;
   if(!input || !input.matches('.board-score') || !box.contains(input)) return;
   const scroll = box.querySelector('.scrabble-table-scroll');
-  const head = box.querySelector('thead');
   const foot = box.querySelector('tfoot');
-  if(!scroll || !head || !foot) return;
+  if(!scroll || !foot) return;
   const bounds = scroll.getBoundingClientRect();
   const field = input.getBoundingClientRect();
-  const visibleTop = bounds.top + head.getBoundingClientRect().height + 4;
+  const visibleTop = bounds.top + 4;
   const visibleBottom = bounds.bottom - foot.getBoundingClientRect().height - 4;
   if(field.bottom > visibleBottom) scroll.scrollTop += field.bottom - visibleBottom;
   else if(field.top < visibleTop) scroll.scrollTop -= visibleTop - field.top;
@@ -611,6 +610,7 @@ function updateBoardViewport(name){
 
 function showTab(name){
   updateBoardViewport(name);
+  document.body.classList.toggle('board-open', name === 'board');
   // hide all main tabs first
   const ids = ['listsTab','boardTab','yamsTab','simonTab','timerTab','morpionTab','421Tab','giantCheckTab']
   ids.forEach(id => { const el = document.getElementById(id); if(!el) return; el.classList.add('hidden') })
@@ -690,6 +690,14 @@ function startGame(){
 }
 
 function renderBoard(){
+  const box = document.querySelector('#boardTab .box.active-game');
+  if(!box) return;
+  let names = box.querySelector('.board-names');
+  if(!names){
+    names = document.createElement('div');
+    names.className = 'board-names';
+    box.prepend(names);
+  }
   // On cible le conteneur scrollable, pas directement le tableau
   let scrollDiv = document.querySelector('.scrabble-table-scroll');
   if(!scrollDiv) {
@@ -723,7 +731,7 @@ function renderBoard(){
 
   let tbodyHtml = `<tbody id="activeGameTbodyBoard">`;
   rounds.forEach((rnd, ridx)=>{
-    tbodyHtml += `<tr data-round="${ridx}"><td>M${ridx+1}</td>${players.map(p=>{ const v = (rnd.scores && (p.id in rnd.scores))? rnd.scores[p.id] : ''; return `<td><input type="number" class="board-score" data-player="${p.id}" data-round="${ridx}" value="${v}" inputmode="numeric" pattern="[0-9]*"></td>` }).join('')}</tr>`;
+    tbodyHtml += `<tr data-round="${ridx}"><td>M${ridx+1}</td>${players.map(p=>{ const v = (rnd.scores && (p.id in rnd.scores))? rnd.scores[p.id] : ''; return `<td><input type="number" class="board-score" aria-label="${escapeHtml(p.name)}, manche ${ridx+1}" data-player="${p.id}" data-round="${ridx}" value="${v}" inputmode="numeric" pattern="[0-9]*"></td>` }).join('')}</tr>`;
   });
   if(players.length){
     tbodyHtml += `<tr class="add-round-row"><td><button type="button" id="nextRoundBtn" class="add-round-btn" title="Ajouter une manche" aria-label="Ajouter une manche">+</button></td><td colspan="${players.length}"></td></tr>`;
@@ -732,7 +740,24 @@ function renderBoard(){
 
   const tfootHtml = `<tfoot id="boardTfoot"><tr><td>Total</td>${players.map(p=>{ const tot = rounds.reduce((s,r)=> s + Number((r.scores && r.scores[p.id])||0), 0); return `<td class="player-total">${tot}</td>` }).join('')}</tr></tfoot>`;
 
-  table.innerHTML = colgroupHtml + theadHtml + tbodyHtml + tfootHtml;
+  // Les noms restent en dehors du conteneur des manches : aucun sticky requis.
+  names.innerHTML = `<table id="boardNamesTable">${colgroupHtml}${theadHtml}</table>`;
+  table.innerHTML = colgroupHtml + tbodyHtml + tfootHtml;
+  const namesTable = names.querySelector('table');
+  const alignColumns = ()=>{
+    const width = Math.max(scrollDiv.clientWidth, colWidth * (players.length + 1));
+    table.style.width = `${width}px`;
+    namesTable.style.width = `${width}px`;
+    names.scrollLeft = scrollDiv.scrollLeft;
+  };
+  alignColumns();
+  scrollDiv.onscroll = ()=>{ names.scrollLeft = scrollDiv.scrollLeft; };
+  // Recalculer les largeurs lors d'un changement d'orientation ou de fenêtre.
+  if(box._boardResizeObserver) box._boardResizeObserver.disconnect();
+  if(window.ResizeObserver){
+    box._boardResizeObserver = new ResizeObserver(alignColumns);
+    box._boardResizeObserver.observe(scrollDiv);
+  }
 
   table.querySelector('#nextRoundBtn')?.addEventListener('click', nextRound);
 
@@ -830,6 +855,7 @@ function nextRound(){
     const input = document.createElement('input');
     input.type = 'number';
     input.className = 'board-score';
+    input.setAttribute('aria-label', `${player.name}, manche ${ridx+1}`);
     input.dataset.player = player.id;
     input.dataset.round = ridx;
     input.setAttribute('inputmode', 'numeric');

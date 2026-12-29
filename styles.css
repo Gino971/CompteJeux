@@ -935,6 +935,14 @@ input.scrabble,
   2. ONGLET SCRABBLE — BOARD
 ************************************************************/
 
+/* Empêcher Safari de faire défiler la page derrière le clavier. */
+body.board-open {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
 /* 2.1 Layout général du tableau Scrabble */
 #boardTab .box.active-game {
   position: fixed;
@@ -959,7 +967,25 @@ input.scrabble,
   -webkit-overflow-scrolling: touch;
 }
 
+/* Les noms occupent une zone fixe, indépendante des manches défilantes. */
+.board-names {
+  flex: 0 0 auto;
+  overflow: hidden;
+  background: #07101b;
+}
+#boardNamesTable th {
+  padding: 5px 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-sizing: border-box;
+  text-align: center;
+  background: #07101b;
+  color: #dbeafe;
+}
+
 /* 2.2 Tableau de score Scrabble */
+#boardNamesTable,
 #activeGameTableBoard {
   table-layout: fixed;
   width: 100%;
@@ -986,24 +1012,6 @@ input.scrabble,
 
 #activeGameTableBoard thead th {
   text-align: center;
-}
-
-/* En-tête sticky */
-#boardTab .box.active-game #activeGameTableBoard thead {
-  position: -webkit-sticky;
-  position: sticky;
-  top: 0;
-  z-index: 3;
-}
-
-#boardTab .box.active-game #activeGameTableBoard thead th {
-  position: -webkit-sticky;
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  background: #07101b;
-  color: #dbeafe;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
 }
 
 /* Footer sticky (totaux) */
@@ -1118,6 +1126,7 @@ input.board-score[type=number] {
 
 /* 2.6 Responsive Scrabble */
 @media(max-width:520px){
+  #boardNamesTable th,
   #activeGameTableBoard th,
   #activeGameTableBoard td {
     font-size: 13px;
