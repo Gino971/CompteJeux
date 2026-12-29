@@ -945,21 +945,27 @@ input.scrabble,
   z-index: 70;
   box-sizing: border-box;
   background: inherit;
-  overflow: hidden; /* seul tbody scrollera */
-  --board-table-head: 56px;
-  --board-table-foot: 56px;
+  overflow: hidden; /* le défilement reste dans le tableau */
+  display: flex;
+  flex-direction: column;
 }
 
 /* Conteneur scrollable du corps de table */
 #boardTab .box.active-game .scrabble-table-scroll {
-  overflow-y: auto;
-  height: calc(100% - var(--board-table-head) - var(--board-table-foot) + 40px);
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* 2.2 Tableau de score Scrabble */
 #activeGameTableBoard {
   table-layout: fixed;
   width: 100%;
+  /* Les bordures séparées évitent les défauts de rendu sticky de Safari. */
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 #activeGameTableBoard th,
@@ -983,10 +989,18 @@ input.scrabble,
 }
 
 /* En-tête sticky */
-#boardTab .box.active-game #activeGameTableBoard thead th {
+#boardTab .box.active-game #activeGameTableBoard thead {
+  position: -webkit-sticky;
   position: sticky;
   top: 0;
-  z-index: 20000;
+  z-index: 3;
+}
+
+#boardTab .box.active-game #activeGameTableBoard thead th {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 3;
   background: #07101b;
   color: #dbeafe;
   box-shadow: 0 2px 6px rgba(0,0,0,0.12);
