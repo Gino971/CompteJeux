@@ -1086,7 +1086,7 @@ input.scrabble,
   box-sizing: border-box;
   text-align: center;
   margin: 0 auto;
-  font-size: 13px;
+  font-size: 16px; /* évite le zoom automatique à la saisie sur iPhone */
   border-radius: 6px;
   width: 100%;
   max-width: 200px;
@@ -1126,7 +1126,7 @@ input.board-score[type=number] {
 
   .board-score {
     max-width: 64px;
-    font-size: 12px;
+    font-size: 16px; /* conserver au moins 16 px, même sur petit écran */
   }
 }
 
